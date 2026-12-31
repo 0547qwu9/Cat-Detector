@@ -14,13 +14,13 @@ NCNN_PARAM = "/home/a0547qwu9/yolov8s_ncnn_model/model.ncnn.param"
 NCNN_BIN = "/home/a0547qwu9/yolov8s_ncnn_model/model.ncnn.bin"
 SOUND = "/home/a0547qwu9/gas.mp3"
 
-CONFIDENCE = 0.25      # High enough to ignore random objects
-CONFIRM_FRAMES = 2     # Must detect cat 2 checks in a row to trigger sound
+CONFIDENCE = 0.25
+CONFIRM_FRAMES = 2 # ammount of frames befoer audio trigger
 COOLDOWN = 4
-IMAGE_SIZE = 416       # Matches imgsz=416 export for ~2x faster Pi 5 speed
+IMAGE_SIZE = 416
 TARGET_FPS = 4
 FRAME_INTERVAL = 1.0 / TARGET_FPS
-ZOOM = 1.8             # 1 = full camera view, 2 = center half view & detection
+ZOOM = 1.8
 
 # ==============================
 # AUDIO
@@ -37,7 +37,7 @@ print("Loading NCNN YOLO model...")
 
 net = ncnn.Net()
 net.opt.use_vulkan_compute = False
-net.opt.num_threads = 4  # Use all 4 cores on Raspberry Pi 5
+net.opt.num_threads = 4 # ammount of cores used
 net.load_param(NCNN_PARAM)
 net.load_model(NCNN_BIN)
 
