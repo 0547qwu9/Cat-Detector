@@ -90,7 +90,6 @@ def get_zoomed_view(frame, zoom):
 def detect_cat(view):
     h, w = view.shape[:2]
 
-    # Letterbox into a square without stretching
     max_dim = max(h, w)
     square = np.zeros((max_dim, max_dim, 3), dtype=np.uint8)
 
@@ -99,7 +98,6 @@ def detect_cat(view):
 
     square[pad_y:pad_y + h, pad_x:pad_x + w] = view
 
-    # Resize and convert BGR to RGB
     mat_in = ncnn.Mat.from_pixels_resize(
         square,
         ncnn.Mat.PixelType.PIXEL_BGR2RGB,
@@ -113,8 +111,7 @@ def detect_cat(view):
         [],
         [1 / 255.0, 1 / 255.0, 1 / 255.0]
     )
-
-    # Run inference
+    
     ex = net.create_extractor()
     ex.input(INPUT_NAME, mat_in)
 
@@ -124,12 +121,9 @@ def detect_cat(view):
         print("NCNN inference failed:", ret)
         return []
 
-    # Verified output shape: (84, 8400)
     output = np.array(mat_out)
     predictions = output.T
 
-    # YOLOv8 COCO class 15 = cat
-    # 4 box values + 15 class values = index 19
     cat_scores = predictions[:, 19]
 
     mask = cat_scores >= CONFIDENCE
@@ -142,7 +136,6 @@ def detect_cat(view):
     for prediction, confidence in zip(filtered_preds, filtered_scores):
         cx, cy, bw, bh = prediction[:4]
 
-        # Map coordinates back to zoomed camera view
         x = int((cx - bw / 2) * max_dim / IMAGE_SIZE) - pad_x
         y = int((cy - bh / 2) * max_dim / IMAGE_SIZE) - pad_y
         box_w = int(bw * max_dim / IMAGE_SIZE)
@@ -196,10 +189,8 @@ try:
             if not ret:
                 continue
 
-            # 180-degree rotation
             frame = cv2.flip(frame, -1)
 
-            # Apply zoom before detection and display
             view = get_zoomed_view(frame, ZOOM)
 
             detections = detect_cat(view)
@@ -210,7 +201,6 @@ try:
             else:
                 consecutive_hits = 0
 
-            # Confirm cat before playing alert
             if (
                 consecutive_hits >= CONFIRM_FRAMES
                 and current_time - last_played >= COOLDOWN
@@ -219,8 +209,7 @@ try:
                 print("Playing gas.mp3!")
                 alert.play()
                 last_played = current_time
-
-            # Draw detection boxes
+                
             for box, confidence in detections:
                 x, y, w, h = box
 
@@ -251,8 +240,7 @@ try:
                 (0, 255, 0),
                 2
             )
-
-            # Display preview
+            
             vh, vw = view.shape[:2]
             preview_w = 854
             preview_h = int(vh * (preview_w / vw))
